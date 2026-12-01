@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:http/http.dart' as http;
 
+import 'domain/endereco.dart';
 import 'dto/consulta_cep_request.dart';
 import 'dto/consulta_cep_response.dart';
 import 'services/cepify.dart';
@@ -65,81 +66,103 @@ class _ConsultaPageState extends State<ConsultaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final endereco = _resultado?.endereco;
     return Scaffold(
       appBar: AppBar(title: const Text('Localiza CEP')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: Form(
-              key: _form,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  TextFormField(
-                    controller: _campo,
-                    enabled: !_buscando,
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.search,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    maxLength: 8,
-                    decoration: const InputDecoration(
-                      labelText: 'CEP',
-                      hintText: '01001000',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (valor) => ConsultaCepRequest.valido(valor ?? '')
-                        ? null
-                        : 'Informe os 8 dígitos do CEP.',
-                    onFieldSubmitted: (_) => _buscar(),
-                    onChanged: (_) {
-                      if (_resultado != null || _erro != null) {
-                        setState(() {
-                          _resultado = null;
-                          _erro = null;
-                        });
-                      }
-                    },
-                  ),
-                  FilledButton(
-                    onPressed: _buscando ? null : _buscar,
-                    child: const Text('Buscar endereço'),
-                  ),
-                  const SizedBox(height: 20),
-                  if (_buscando)
-                    const LinearProgressIndicator(
-                      semanticsLabel: 'Buscando endereço',
-                    ),
-                  if (_erro != null)
-                    Semantics(liveRegion: true, child: Text(_erro!)),
-                  if (endereco != null)
-                    for (final campo in <String, String?>{
-                      'CEP': endereco.cep,
-                      'Logradouro': endereco.logradouro,
-                      'Complemento': endereco.complemento,
-                      'Bairro': endereco.bairro,
-                      'Município': endereco.municipio,
-                      'UF': endereco.uf,
-                      'Estado': endereco.estado,
-                      'Região': endereco.regiao,
-                      'Nome': endereco.nome,
-                      'DDD': endereco.ddd,
-                      'Código IBGE': endereco.ibge?.toString(),
-                      'Código SIAFI': endereco.siafi,
-                    }.entries)
-                      if (campo.value?.trim().isNotEmpty ?? false)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(campo.value!),
-                          subtitle: Text(campo.key),
-                        ),
-                ],
-              ),
-            ),
+            child: _formularioConsulta(),
           ),
         ),
       ),
     );
+  }
+
+  Widget _formularioConsulta() {
+    return Form(
+      key: _form,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _campoCep(),
+          FilledButton(
+            onPressed: _buscando ? null : _buscar,
+            child: const Text('Buscar endereço'),
+          ),
+          const SizedBox(height: 20),
+          ..._estadoConsulta(),
+        ],
+      ),
+    );
+  }
+
+  Widget _campoCep() {
+    return TextFormField(
+      controller: _campo,
+      enabled: !_buscando,
+      keyboardType: TextInputType.number,
+      textInputAction: TextInputAction.search,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      maxLength: 8,
+      decoration: const InputDecoration(
+        labelText: 'CEP',
+        hintText: '01001000',
+        border: OutlineInputBorder(),
+      ),
+      validator: (valor) => ConsultaCepRequest.valido(valor ?? '')
+          ? null
+          : 'Informe os 8 dígitos do CEP.',
+      onFieldSubmitted: (_) => _buscar(),
+      onChanged: (_) => _limparResultado(),
+    );
+  }
+
+  void _limparResultado() {
+    if (_resultado == null && _erro == null) return;
+    setState(() {
+      _resultado = null;
+      _erro = null;
+    });
+  }
+
+  List<Widget> _estadoConsulta() {
+    if (_buscando) {
+      return const [
+        LinearProgressIndicator(semanticsLabel: 'Buscando endereço'),
+      ];
+    }
+    if (_erro != null) {
+      return [Semantics(liveRegion: true, child: Text(_erro!))];
+    }
+    final endereco = _resultado?.endereco;
+    return endereco == null ? const [] : _detalhesEndereco(endereco);
+  }
+
+  List<Widget> _detalhesEndereco(Endereco endereco) {
+    final campos = <String, String?>{
+      'CEP': endereco.cep,
+      'Logradouro': endereco.logradouro,
+      'Complemento': endereco.complemento,
+      'Bairro': endereco.bairro,
+      'Município': endereco.municipio,
+      'UF': endereco.uf,
+      'Estado': endereco.estado,
+      'Região': endereco.regiao,
+      'Nome': endereco.nome,
+      'DDD': endereco.ddd,
+      'Código IBGE': endereco.ibge?.toString(),
+      'Código SIAFI': endereco.siafi,
+    };
+
+    return [
+      for (final campo in campos.entries)
+        if (campo.value?.trim().isNotEmpty ?? false)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(campo.value!),
+            subtitle: Text(campo.key),
+          ),
+    ];
   }
 }
