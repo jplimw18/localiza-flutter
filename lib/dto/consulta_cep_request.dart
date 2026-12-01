@@ -1,7 +1,8 @@
 class ConsultaCepRequest {
   ConsultaCepRequest(this.cep) {
-    if (!valido(cep))
+    if (!valido(cep)) {
       throw const FormatException('Informe um CEP de 8 dígitos.');
+    }
   }
 
   final String cep;
