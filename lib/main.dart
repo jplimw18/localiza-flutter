@@ -12,6 +12,7 @@ class LocalizaApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Localiza CEP',
     theme: ThemeData(colorSchemeSeed: Colors.teal),
+    debugShowCheckedModeBanner: false,
     home: const ConsultaPage(),
   );
 }
