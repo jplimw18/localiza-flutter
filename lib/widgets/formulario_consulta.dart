@@ -30,9 +30,9 @@ class FormularioConsulta extends StatelessWidget {
           aoBuscar: aoBuscar,
           aoEditar: aoEditar,
         ),
-        FilledButton(
+        ElevatedButton(
           onPressed: buscando ? null : aoBuscar,
-          child: const Text('Buscar endereço'),
+          child: const Text('Buscar por CEP'),
         ),
       ],
     ),

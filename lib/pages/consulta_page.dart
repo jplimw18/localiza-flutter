@@ -9,8 +9,6 @@ import '../services/cepify.dart';
 import '../widgets/formulario_consulta.dart';
 import '../widgets/resultado_consulta.dart';
 
-import 'pesquisa_endereco_page.dart';
-
 class ConsultaPage extends StatefulWidget {
   const ConsultaPage({super.key});
 
@@ -70,14 +68,6 @@ class _ConsultaPageState extends State<ConsultaPage> {
                   buscando: _buscando,
                   aoBuscar: _buscar,
                   aoEditar: _limparResultado,
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PesquisaEnderecoPage(api: _api),
-                    ),
-                  ),
-                  child: const Text('Buscar por endereço'),
                 ),
                 const SizedBox(height: 20),
                 ResultadoConsulta(

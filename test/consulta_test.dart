@@ -61,7 +61,7 @@ void main() {
       tester.widget<EditableText>(find.byType(EditableText)).controller.text,
       '0100',
     );
-    await tester.tap(find.text('Buscar endereço'));
+    await tester.tap(find.text('Buscar por CEP'));
     await tester.pump();
     expect(find.text('Informe os 8 dígitos do CEP.'), findsOneWidget);
   });
