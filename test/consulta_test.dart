@@ -1,10 +1,13 @@
 import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:localiza_flutter/dto/consulta_cep_request.dart';
+import 'package:localiza_flutter/domain/endereco.dart';
+import 'package:localiza_flutter/widgets/detalhes_endereco.dart';
 import 'package:localiza_flutter/main.dart';
 import 'package:localiza_flutter/services/cepify.dart';
 
@@ -64,5 +67,30 @@ void main() {
     await tester.tap(find.text('Buscar por CEP'));
     await tester.pump();
     expect(find.text('Informe os 8 dígitos do CEP.'), findsOneWidget);
+  });
+
+  testWidgets('lista um item para cada campo preenchido do endereço', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: DetalhesEndereco(
+            endereco: Endereco(
+              cep: '01001000',
+              municipio: 'São Paulo',
+              complemento: ' ',
+            ),
+          ),
+        ),
+      ),
+    );
+    final itens = find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(ListTile),
+    );
+    expect(itens, findsNWidgets(2));
+    expect(find.widgetWithText(ListTile, '01001000'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'São Paulo'), findsOneWidget);
   });
 }

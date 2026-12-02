@@ -24,7 +24,11 @@ class DetalhesEndereco extends StatelessWidget {
       'Código SIAFI': endereco.siafi,
     };
 
-    return Column(
+    return ListView(
+      shrinkWrap: true,
+      primary: false,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
       children: [
         for (final campo in campos.entries)
           if (campo.value?.trim().isNotEmpty ?? false)
