@@ -93,4 +93,39 @@ void main() {
     expect(find.widgetWithText(ListTile, '01001000'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'São Paulo'), findsOneWidget);
   });
+
+  testWidgets('permite rolar os detalhes para revelar o último campo', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: const [
+              DetalhesEndereco(
+                endereco: Endereco(
+                  cep: '01001000',
+                  logradouro: 'Praça da Sé',
+                  bairro: 'Sé',
+                  municipio: 'São Paulo',
+                  uf: 'SP',
+                  siafi: '7107',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final lista = find.descendant(
+      of: find.byType(DetalhesEndereco),
+      matching: find.byType(ListView),
+    );
+    expect(tester.getSize(lista).height, 240);
+    final ultimo = find.text('Código SIAFI').hitTestable();
+    expect(ultimo, findsNothing);
+    await tester.drag(lista, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(ultimo, findsOneWidget);
+  });
 }

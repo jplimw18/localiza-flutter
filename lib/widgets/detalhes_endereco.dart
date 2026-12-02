@@ -24,20 +24,23 @@ class DetalhesEndereco extends StatelessWidget {
       'Código SIAFI': endereco.siafi,
     };
 
-    return ListView(
-      shrinkWrap: true,
-      primary: false,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      children: [
-        for (final campo in campos.entries)
-          if (campo.value?.trim().isNotEmpty ?? false)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(campo.value!),
-              subtitle: Text(campo.key),
-            ),
-      ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 240),
+      child: ListView(
+        shrinkWrap: true,
+        primary: false,
+        scrollDirection: Axis.vertical,
+        padding: const EdgeInsets.all(20),
+        children: [
+          for (final campo in campos.entries)
+            if (campo.value?.trim().isNotEmpty ?? false)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(campo.value!),
+                subtitle: Text(campo.key),
+              ),
+        ],
+      ),
     );
   }
 }
